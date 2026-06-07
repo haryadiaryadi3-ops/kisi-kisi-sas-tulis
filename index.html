@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Kisi-Kisi Evaluasi PAT - TPQ Level C</title>
+    <!-- Tailwind CSS untuk tata letak modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons untuk estetika navigasi -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fredoka:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Aturan Khusus Cetak (A4 Friendly) */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+            /* Sembunyikan elemen navigasi saat mencetak */
+            header, #navigationSection, .no-print {
+                display: none !important;
+            }
+            /* Tampilkan seluruh konten mata pelajaran secara berurutan saat dicetak */
+            .kisi-box {
+                display: block !important;
+                page-break-after: always;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin-bottom: 2rem !important;
+            }
+            .kisi-card {
+                page-break-inside: avoid;
+                border: 1px solid #e2e8f0 !important;
+                background-color: #ffffff !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header Panel -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-950 to-blue-950 text-white py-12 px-4 shadow-xl rounded-b-[40px] text-center relative overflow-hidden border-b-4 border-blue-500 no-print">
+        <div class="absolute -top-10 -left-10 w-40 h-40 bg-blue-500/10 rounded-full blur-xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-xl"></div>
+        
+        <div class="max-w-4xl mx-auto relative z-10">
+            <span class="bg-blue-500/20 text-blue-300 text-xs md:text-sm font-semibold px-4 py-1.5 rounded-full border border-blue-500/30 tracking-wide inline-block mb-3">
+                ?? EVALUASI AKHIR TAHUN - KURIKULUM TPQ LEVEL C
+            </span>
+            <h1 class="text-3xl md:text-5xl font-extrabold title-font tracking-wide drop-shadow-md mb-2">
+                Portal Kisi-Kisi Interaktif
+            </h1>
+            <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto font-medium">
+                Selamat datang di platform pemetaan kompetensi mandiri. Analisis sebaran indikator esensial, persentase materi, serta cetak dokumen panduan belajar secara terstruktur untuk usia 12 tahun.
+            </p>
+            
+            <!-- Tombol Aksi Utama -->
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button onclick="cetakSemuaMapel()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-2xl font-bold text-sm transition-all duration-300 shadow-lg transform hover:-translate-y-0.5">
+                    <i data-lucide="printer" class="w-5 h-5"></i>
+                    Cetak Semua Mapel (PDF)
+                </button>
+                <button onclick="unduhSemuaKisi()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-3 rounded-2xl font-semibold text-sm transition-all duration-300 shadow-md border border-slate-700">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    Unduh Dokumen (.TXT)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto mt-8 px-4">
+        
+        <!-- Bagian Navigasi & Pilihan Tampilan (Hanya muncul di layar, tidak saat di-print) -->
+        <section id="navigationSection" class="no-print mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <h3 class="font-bold text-slate-800 title-font flex items-center gap-2 text-lg">
+                    <i data-lucide="layout-grid" class="text-blue-500 w-5 h-5"></i>
+                    Pilih Metode Tinjauan:
+                </h3>
+                <!-- Toggle Mode Tampilan -->
+                <div class="bg-slate-100 p-1 rounded-2xl flex border border-slate-200">
+                    <button onclick="setTampilanMode('single')" id="btnModeSingle" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 bg-white text-slate-800 shadow-sm">
+                        Satu per Satu Mapel
+                    </button>
+                    <button onclick="setTampilanMode('all')" id="btnModeAll" class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900">
+                        Tampilkan Semua Sekaligus
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Tombol Filter Mapel (Hanya aktif di mode 'single') -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3" id="singleMapelButtons">
+                <button onclick="bukaSingleMapel('arab')" id="btn-arab" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-emerald-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-emerald-50 rounded-xl text-emerald-600 group-hover:scale-105 transition-transform"><i data-lucide="languages" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Bahasa Arab</span>
+                </button>
+                <button onclick="bukaSingleMapel('tarikh')" id="btn-tarikh" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-amber-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-amber-50 rounded-xl text-amber-600 group-hover:scale-105 transition-transform"><i data-lucide="scroll" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Tarikh</span>
+                </button>
+                <button onclick="bukaSingleMapel('qrhadits')" id="btn-qrhadits" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-pink-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-pink-50 rounded-xl text-pink-600 group-hover:scale-105 transition-transform"><i data-lucide="book-open-check" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Al-Qur'an Hadits</span>
+                </button>
+                <button onclick="bukaSingleMapel('fiqih')" id="btn-fiqih" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-blue-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-blue-50 rounded-xl text-blue-600 group-hover:scale-105 transition-transform"><i data-lucide="landmark" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Fiqih</span>
+                </button>
+                <button onclick="bukaSingleMapel('tajwid')" id="btn-tajwid" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-purple-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-purple-50 rounded-xl text-purple-600 group-hover:scale-105 transition-transform"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Ilmu Tajwid</span>
+                </button>
+                <button onclick="bukaSingleMapel('tahsin')" id="btn-tahsin" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-cyan-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-cyan-50 rounded-xl text-cyan-600 group-hover:scale-105 transition-transform"><i data-lucide="pen-tool" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Tahsin Tulis</span>
+                </button>
+                <button onclick="bukaSingleMapel('aqidah')" id="btn-aqidah" class="mapel-btn p-3 rounded-2xl bg-white border-2 border-slate-200 hover:border-rose-500 transition-all duration-300 text-center flex flex-col items-center gap-2 group">
+                    <div class="p-2 bg-rose-50 rounded-xl text-rose-600 group-hover:scale-105 transition-transform"><i data-lucide="heart" class="w-5 h-5"></i></div>
+                    <span class="font-bold text-xs text-slate-700">Aqidah Akhlak</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Wadah Konten Kisi-kisi -->
+        <div id="kisiContainer" class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200">
+            
+            <!-- Default View: Hanya muncul di mode single sebelum memilih mapel -->
+            <div id="defaultView" class="flex flex-col items-center justify-center py-16 text-center no-print">
+                <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-4 animate-pulse">
+                    <i data-lucide="book-open" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 title-font mb-2">Petunjuk Pembacaan Kisi-Kisi</h3>
+                <p class="text-slate-500 max-w-sm text-sm">Pilih salah satu mata pelajaran di atas untuk memuat data indikator, atau aktifkan mode "Tampilkan Semua Sekaligus" untuk meninjau seluruh silabus.</p>
+            </div>
+
+            <!-- Tempat Render Kisi-kisi secara Dinamis -->
+            <div id="renderArea" class="space-y-12">
+                <!-- Data dimasukkan via JS -->
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Script Database & Logika Kontrol -->
+    <script>
+        const databaseKisi = {
+            arab: {
+                title: "Bahasa Arab",
+                colorClass: "bg-emerald-600",
+                borderClass: "border-emerald-500",
+                icon: "languages",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>?? Nama-nama Hari: <b>52%</b> (13 nomor)<br>??? Benda di Ruang Makan: <b>48%</b> (12 nomor)",
+                data: [
+                    {no: "1 & 4", bentuk: "Pilihan Ganda", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Siswa dapat menentukan terjemahan yang tepat dari mufrodat Arab tentang peralatan makan (seperti ???????? dan ?????) ke dalam bahasa Indonesia."},
+                    {no: "2 & 5", bentuk: "Pilihan Ganda", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Siswa dapat menentukan mufrodat bahasa Arab yang tepat berdasarkan padanan kosa kata peralatan makan dalam bahasa Indonesia."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Disajikan stimulus visual berupa gambar peralatan makan (piring), siswa dapat mengidentifikasi penamaan mufrodat Arab-nya secara tepat."},
+                    {no: "6, 8, 10", bentuk: "Pilihan Ganda", materi: "Nama-nama hari", ket: "Siswa dapat mengidentifikasi arti harfiah bahasa Indonesia dari istilah nama-nama hari di dalam bahasa Arab."},
+                    {no: "7", bentuk: "Pilihan Ganda", materi: "Nama-nama hari", ket: "Siswa dapat menganalisis urutan waktu atau urutan hari 'sebelum' (??????) suatu hari tertentu menggunakan penulisan bahasa Arab."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "Nama-nama hari", ket: "Siswa dapat menghubungkan konteks sosial (hari libur pekanan) dengan mufrodat nama hari yang sesuai di dalam bahasa Arab."},
+                    {no: "11 & 12", bentuk: "Isian Singkat", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Siswa dapat memproduksi penulisan mufrodat Arab secara mandiri dari kosa kata peralatan makan atau makanan yang ditentukan."},
+                    {no: "13 & 15", bentuk: "Isian Singkat", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Siswa dapat menuliskan arti bahasa Indonesia dari mufrodat peralatan makan (seperti ???????? dan ????????) yang disajikan dalam bahasa Arab."},
+                    {no: "14", bentuk: "Isian Singkat", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Disajikan stimulus gambar berupa sendok makan, siswa dapat mereproduksi penulisan mufrodat Arab-nya secara mandiri dan tepat."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "Nama-nama hari", ket: "Siswa dapat menganalisis urutan kronologis hari 'sesudah' (??????) hari tertentu dengan penulisan bahasa Arab secara tepat."},
+                    {no: "17 & 20", bentuk: "Isian Singkat", materi: "Nama-nama hari", ket: "Siswa dapat memproduksi kembali kosakata bahasa Arab dari nama hari yang ditentukan dalam bahasa Indonesia secara tertulis."},
+                    {no: "18 & 19", bentuk: "Isian Singkat", materi: "Nama-nama hari", ket: "Siswa dapat mengidentifikasi dan menuliskan makna bahasa Indonesia dari nama hari bahasa Arab (seperti ?????? ??????????? dan ?????? ?????????)."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Siswa dapat mengeksplorasi memori dan menuliskan minimal 3 mufrodat benda yang terdapat di ruang makan dalam aksara Arab secara mandiri."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "Mengenal mufrodat benda-benda di ruang makan", ket: "Disajikan 3 mufrodat Arab tentang benda di ruang makan (??????, ?????, dan ????????), siswa dapat menerjemahkannya ke bahasa Indonesia secara tekstual."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "Nama-nama hari", ket: "Siswa dapat menuliskan minimal 3 contoh nama hari dalam bahasa Arab dengan ejaan huruf yang tepat."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "Nama-nama hari", ket: "Siswa dapat menerjemahkan frasa nama-nama hari bahasa Arab (?????? ????????? dan ?????? ?????????????) ke dalam bahasa Indonesia secara tertulis."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "Nama-nama hari", ket: "Siswa dapat mengalihkan 3 istilah nama hari bahasa Indonesia ke dalam penulisan bahasa Arab yang terstruktur."}
+                ]
+            },
+            tarikh: {
+                title: "Tarikh (Sejarah Islam)",
+                colorClass: "bg-amber-600",
+                borderClass: "border-amber-500",
+                icon: "scroll",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>? Masuknya Islam di Indonesia: <b>40%</b> (10 nomor)<br>?? Penyebaran Islam di Jawa: <b>36%</b> (9 nomor)<br>?? Penyebaran Islam di Banten: <b>24%</b> (6 nomor)",
+                data: [
+                    {no: "1", bentuk: "Pilihan Ganda", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat mengidentifikasi kebenaran fakta periodisasi abad kedatangan pengaruh Islam pertama kali ke Nusantara."},
+                    {no: "2", bentuk: "Pilihan Ganda", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat menguraikan esensi Teori Gujarat, terutama mengenai latar belakang wilayah asal para pembawa syiar Islam."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat mengidentifikasi tokoh orientalis maupun ulama nasional yang menjadi pendukung Teori Arab."},
+                    {no: "4", bentuk: "Pilihan Ganda", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat mengidentifikasi faktor-faktor internal sosial-budaya yang mempermudah proses penerimaan Islam oleh masyarakat lokal."},
+                    {no: "5", bentuk: "Pilihan Ganda", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat mengklasifikasikan lembaga tradisional (seperti pondok pesantren) sebagai metode dakwah jalur pendidikan."},
+                    {no: "6", bentuk: "Pilihan Ganda", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat mengidentifikasi peran kolektif kelompok ulama penyebar Islam di Jawa yang dikenal dengan istilah Wali Songo."},
+                    {no: "7", bentuk: "Pilihan Ganda", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat mencocokkan identitas nama Sunan Wali Songo berdasarkan gelar kharismatik atau julukan khususnya."},
+                    {no: "8", bentuk: "Pilihan Ganda", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat mengaitkan nama gelar kebangsawanan dakwah Sunan dengan nama lahir asli tokoh Wali Songo tersebut."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "Penyebaran Islam di Banten", ket: "Siswa dapat mengidentifikasi nama tokoh Wali Songo yang pertama kali merintis dakwah di wilayah Banten."},
+                    {no: "10", bentuk: "Pilihan Ganda", materi: "Penyebaran Islam di Banten", ket: "Siswa dapat menjelaskan silsilah kekeluargaan pemimpin awal otoritas politik Islam (Kesultanan Banten)."},
+                    {no: "11 & 13", bentuk: "Isian Singkat", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat menganalisis latar belakang keyakinan masyarakat Nusantara pra-Islam serta mendefinisikan konsep pembagian kelas sosial (kasta)."},
+                    {no: "12", bentuk: "Isian Singkat", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat menjelaskan muatan teori masuknya Islam di Indonesia berdasarkan pandangan tokoh nasional Buya Hamka."},
+                    {no: "14 & 15", bentuk: "Isian Singkat", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat mendefinisikan makna istilah 'Wali Songo' secara etimologi bahasa dan menyebutkan kuota jumlah anggotanya secara tepat."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat menyebutkan identitas nama asli/nama lahir salah satu pelopor dakwah Wali Songo tertua (Sunan Gresik)."},
+                    {no: "17", bentuk: "Isian Singkat", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat mengidentifikasi peninggalan seni tradisional (tembang lagu Jawa) hasil kreasi dakwah kultural salah satu Wali."},
+                    {no: "18", bentuk: "Isian Singkat", materi: "Penyebaran Islam di Banten", ket: "Siswa dapat menyebutkan silsilah keturunan penguasa Banten (Sultan Maulana Hasanudin) dari jalur keturunan Wali Songo."},
+                    {no: "19", bentuk: "Isian Singkat", materi: "Penyebaran Islam di Banten", ket: "Siswa dapat menyetarakan istilah politik kepemimpinan Islam (Sultan) dengan konsep jabatan kepemimpinan lokal (Raja)."},
+                    {no: "20", bentuk: "Isian Singkat", materi: "Penyebaran Islam di Banten", ket: "Siswa dapat mengaitkan bukti situs cagar budaya fisik bersejarah di wilayah Banten dengan dinasti politik pembuatnya."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat menguraikan secara rinci minimal 4 proses atau saluran islamisasi yang terjadi di kepulauan Indonesia."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "Masuknya Islam di Indonesia", ket: "Siswa dapat menganalisis dan menjelaskan secara tertulis minimal 2 alasan logis mengapa ajaran agama Islam cepat berkembang di Nusantara."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat menjabarkan minimal 3 bentuk strategi/metode yang dijalankan Wali Songo dalam melakukan dakwah kultural di Jawa."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "Penyebaran Islam di Jawa", ket: "Siswa dapat menuliskan minimal 5 nama Wali Songo lengkap bersanding dengan nama asli/nama lahirnya masing-masing secara benar."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "Penyebaran Islam di Banten", ket: "Siswa dapat menginventarisasi minimal 2 peninggalan fisik arkeologis bukti sejarah kekuasaan Kesultanan Banten."}
+                ]
+            },
+            qrhadits: {
+                title: "Al-Qur'an Hadits",
+                colorClass: "bg-pink-600",
+                borderClass: "border-pink-500",
+                icon: "book-open-check",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>?? Surah Adh-Dhuha: <b>36%</b> (9 nomor)<br>?? Surah Al-Qadr: <b>32%</b> (8 nomor)<br>??? Hadits Taqwa & Munafik: <b>32%</b> (8 nomor)",
+                data: [
+                    {no: "1", bentuk: "Pilihan Ganda", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat mengidentifikasi arti harfiah dari penamaan Surah Al-Qadr secara bahasa."},
+                    {no: "2", bentuk: "Pilihan Ganda", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat mengidentifikasi latar sejarah lokasi (kota turunnya) Surat Al-Qadr secara tepat."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat melengkapi lafal potongan ayat Al-Qur'an yang rumpang dari salah satu ayat Surah Al-Qadr."},
+                    {no: "4", bentuk: "Pilihan Ganda", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat menyambung lafal kelanjutan ayat Surah Al-Qadr pada pertengahan ayat."},
+                    {no: "5", bentuk: "Pilihan Ganda", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menyebutkan jumlah total ayat dari Surah Adh-Dhuha dengan tepat."},
+                    {no: "6", bentuk: "Pilihan Ganda", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat merekonstruksi susunan urutan kata acak dari Surah Adh-Dhuha agar menjadi ayat yang valid."},
+                    {no: "7", bentuk: "Pilihan Ganda", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat mengidentifikasi kata sambung pelengkap untuk bagian akhir ayat di dalam Surah Adh-Dhuha."},
+                    {no: "8", bentuk: "Pilihan Ganda", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menganalisis pesan etis-sosial serta hikmah kandungan ayat Surah Adh-Dhuha (khususnya pembelaan terhadap kaum rentan seperti anak yatim)."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "Memahami hadits tentang taqwa", ket: "Siswa dapat menerjemahkan makna kosa kata kunci dari matan hadits tematik tentang takwa."},
+                    {no: "10", bentuk: "Pilihan Ganda", materi: "Memahami hadits tentang ciri-ciri orang munafik", ket: "Siswa dapat menyebutkan pembagian jumlah tanda/sifat tercela orang munafik menurut redaksi hadits."},
+                    {no: "11", bentuk: "Isian Singkat", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat menuliskan jumlah ayat Surah Al-Qadr secara mandiri dalam bentuk angka."},
+                    {no: "12", bentuk: "Isian Singkat", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat melengkapi sisa teks ayat rumpang pada bagian penutup ayat Surah Al-Qadr."},
+                    {no: "13", bentuk: "Isian Singkat", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat menyebutkan nomor urutan/posisi Surah Al-Qadr di dalam mushaf Al-Qur'an."},
+                    {no: "14 & 15", bentuk: "Isian Singkat", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menerjemahkan makna nama surah Adh-Dhuha dan mengidentifikasi lokasi penurunan surah tersebut."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menentukan nomor ayat yang sesuai berdasarkan potongan lafal ayat yang ditampilkan."},
+                    {no: "17", bentuk: "Isian Singkat", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menuliskan sisa pelengkap lafal penutup ayat dari Surah Adh-Dhuha."},
+                    {no: "18 & 19", bentuk: "Isian Singkat", materi: "Memahami hadits tentang taqwa", ket: "Siswa dapat melengkapi potongan redaksi hadits bertema ketakwaan dan merumuskan sikap pengamalannya dalam kehidupan sehari-hari."},
+                    {no: "20", bentuk: "Isian Singkat", materi: "Memahami hadits tentang ciri-ciri orang munafik", ket: "Siswa dapat menjabarkan kriteria sifat orang munafik (khususnya sifat ingkar terhadap komitmen janji)."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "Memahami arti surah al-kodr", ket: "Siswa dapat memproduksi kembali penulisan teks Arab berharakat lengkap untuk ayat pertama Surah Al-Qadr."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menguraikan dan menjabarkan pokok pikiran atau pesan penting yang terkandung di dalam Surah Adh-Dhuha."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "Memahami arti surah adh-dhuha", ket: "Siswa dapat menganalisis dan mengurutkan struktur acak lafal Arab menjadi satu ayat utuh yang sempurna dalam Surah Adh-Dhuha."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "Memahami hadits tentang taqwa", ket: "Siswa dapat menterjemahkan keseluruhan kalimat hadits ketakwaan dari teks Arab ke dalam bahasa Indonesia secara baik."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "Memahami hadits tentang ciri-ciri orang munafik", ket: "Siswa dapat merekonstruksi tanda baca/syakal (harakat) pada matan hadits tentang tanda munafik yang disajikan secara gundul."}
+                ]
+            },
+            fiqih: {
+                title: "Fiqih Ibadah",
+                colorClass: "bg-blue-600",
+                borderClass: "border-blue-500",
+                icon: "landmark",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>?? Makanan & Minuman Haram: <b>56%</b> (14 nomor)<br>? Makanan & Minuman Halal: <b>44%</b> (11 nomor)",
+                data: [
+                    {no: "1", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat mengidentifikasi definisi dan dasar legalitas makanan yang dikategorikan halal menurut syariat Islam."},
+                    {no: "2", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menjelaskan indikator dari konsep makanan yang 'Thayyib' (baik, higienis, dan sehat) bagi tubuh."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menganalisis perubahan hukum legalitas makanan akibat cara perolehan yang tidak syar'i (haram li ghairihi)."},
+                    {no: "4", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat membedakan karakteristik biologi hewan darat yang dilarang dikonsumsi (hewan bertaring kuat)."},
+                    {no: "5", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menyebutkan pengecualian hukum syariat mengenai jenis bangkai hewan tertentu yang tetap halal dikonsumsi."},
+                    {no: "6", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menjelaskan 'illat hukum (alasan mendalam) mengapa minuman beralkohol/khamar dilarang dikonsumsi manusia."},
+                    {no: "7", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat mengidentifikasi dampak buruk jangka panjang dari konsumsi makanan haram terhadap kesehatan fisik."},
+                    {no: "8", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menetapkan status hukum universal dari penyalahgunaan zat kimia atau racun yang merusak fungsi akal."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menentukan jenis komoditas babi dan anjing sebagai zat haram bawaan (haram li dzatihi)."},
+                    {no: "10", bentuk: "Pilihan Ganda", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menunjukkan sikap kritis dan preventif dalam memilah produk pangan kemasan (seperti verifikasi label halal resmi)."},
+                    {no: "11", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menyebutkan rukun/syarat sah ucapan basmalah saat melakukan penyembelihan hewan halal."},
+                    {no: "12", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menganalisis akibat buruk mengonsumsi makanan haram terhadap sisi spiritual (seperti terkabulnya doa)."},
+                    {no: "13", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat mengaitkan alasan pelarangan hewan melata berbisa dengan adanya perintah syariat untuk membunuhnya."},
+                    {no: "14", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menyimpulkan korelasi positif antara konsumsi zat makanan yang halal dengan tingkat kesehatan metabolisme tubuh."},
+                    {no: "15", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat mendeteksi status hukum suatu jenis minuman berdasarkan efek samping klinis yang ditimbulkannya (seperti kehilangan kesadaran)."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menentukan status keharaman hewan ternak akibat kondisi kematian yang tidak wajar (bangkai mati tercekik)."},
+                    {no: "17", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat mengidentifikasi kecacatan prosedur penyembelihan hewan (tanpa menyebut asma Allah) terhadap perubahan status hukum dagingnya."},
+                    {no: "18", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat memberikan contoh klasifikasi hewan unggas domestik yang halal dikonsumsi."},
+                    {no: "19", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menganalisis pengaruh asupan zat haram terhadap penurunan kualitas dan etos pelaksanaan ibadah seseorang."},
+                    {no: "20", bentuk: "Isian Singkat", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat mengategorikan kehalalan bahan pangan nabati (tumbuhan/buah) yang diperoleh secara alami."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menjabarkan minimal 3 kriteria penentu kehalalan makanan (meliputi zatnya, cara memperolehnya, dan cara pengolahannya)."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat menguraikan minimal 3 aspek parameter penentu makanan yang dikategorikan 'Thayyib' (sehat, bergizi, bersih)."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat memformulasikan definisi terminologi dari minuman haram secara konseptual dan komprehensif."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "Mengenal makanan dan minuman yang haram", ket: "Siswa dapat menjelaskan minimal 3 dampak negatif yang ditimbulkan oleh konsumsi makanan haram terhadap dimensi jasmani maupun ruhani."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "Mengenal makanan dan minuman yang halal", ket: "Siswa dapat memetakan dan menyajikan pengelompokan klasifikasi masing-masing 3 contoh makanan halal dan 3 contoh minuman halal ke dalam tabel."}
+                ]
+            },
+            tajwid: {
+                title: "Ilmu Tajwid",
+                colorClass: "bg-purple-600",
+                borderClass: "border-purple-500",
+                icon: "sparkles",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>?? Hukum Bacaan Mad: <b>68%</b> (17 nomor)<br>?? Hukum Bacaan Qolqolah: <b>32%</b> (8 nomor)",
+                data: [
+                    {no: "1", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat menjelaskan arti terminologi kata 'Mad' secara etimologi (bahasa)."},
+                    {no: "2", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat mengklasifikasikan pembagian hukum bacaan panjang (Mad) secara makro (Mad Ashli dan Mad Far'i)."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat menyebutkan dengan tepat jumlah huruf hijaiyah pembentuk hukum bacaan Mad Ashli / Mad Thabi'i."},
+                    {no: "4", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat mengidentifikasi durasi panjang atau jumlah ketukan harakat yang berlaku untuk hukum Mad Thabi'i."},
+                    {no: "5", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat menganalisis hukum tajwid Mad Thabi'i melalui pembedahan contoh kata 'Nuu-hii-haa' secara cermat."},
+                    {no: "6", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat menunjukkan abjad huruf-huruf hijaiyah yang dikategorikan sebagai huruf Mad."},
+                    {no: "7", text: "Cabang Mad far'i", bentuk: "Pilihan Ganda", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat menyebutkan jumlah cabang hukum tajwid turunan yang masuk ke dalam kategori Mad Far'i."},
+                    {no: "8", bentuk: "Pilihan Ganda", materi: "Sub pembahasan Mad far'i (Mad wajib muttasil)", ket: "Siswa dapat mendefinisikan syarat terjadinya hukum bacaan Mad Wajib Muttasil (pertemuan Mad Thabi'i dan hamzah dalam satu kata)."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "Kemudian qolqolah", ket: "Siswa dapat mengklasifikasikan pembagian hukum pantulan suara (Qolqolah) ke dalam sub-jenisnya secara teoritis."},
+                    {no: "10", bentuk: "Pilihan Ganda", materi: "Kemudian qolqolah", ket: "Siswa dapat mendeteksi jenis Qolqolah berdasarkan posisi sukun huruf pantul di tengah kata (Qolqolah Sugro) melalui sajian kata 'Yaj-'aluun'."},
+                    {no: "11", bentuk: "Isian Singkat", materi: "Kemudian qolqolah", ket: "Siswa dapat mendefinisikan kriteria terjadinya Qolqolah Kubro akibat berposisi di akhir kata karena waqof."},
+                    {no: "12", bentuk: "Isian Singkat", materi: "Kemudian qolqolah", ket: "Siswa dapat memverifikasi hukum bacaan Qolqolah pada kata yang disajikan (contoh: Tha' sukun di tengah kata 'Yantiquun')."},
+                    {no: "13", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad wajib muttasil)", ket: "Siswa dapat menerapkan teori analisis hukum tajwid Mad Far'i pada lafal Al-Qur'an (seperti 'Jaaaa-a')."},
+                    {no: "14", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad lazim mukhoffah kalimi)", ket: "Siswa dapat menyebutkan ketetapan kadar panjang ketukan harakat dari hukum Mad Lazim Mukhoffaf Kalimi."},
+                    {no: "15", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad lazim mutsaqol kalimi)", ket: "Siswa dapat mengidentifikasi nama hukum tajwid berdasarkan deskripsi syarat bertemunya Mad Thabi'i dengan huruf bertasydid dalam satu kata."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "Kemudian qolqolah", ket: "Siswa dapat menyebutkan istilah penamaan posisi huruf pantul yang mati di tengah struktur kata."},
+                    {no: "17", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad wajib muttasil)", ket: "Siswa dapat melengkapi parameter definisi atau ruang lingkup hukum Mad Wajib Muttasil secara tekstual."},
+                    {no: "18", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad Jaiz munfasil)", ket: "Siswa dapat menganalisis hukum tajwid dari lafal contoh Al-Qur'an (seperti 'Bimaaaa unzila') berdasarkan perbedaan batas katanya."},
+                    {no: "19", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad lazim mutsaqol kalimi)", ket: "Siswa dapat mendeteksi hukum Mad Lazim Mutsaqqal Kalimi melalui sampel lafal dari potongan ayat Al-Qur'an (seperti 'Waladh-dhaaaalliiin')."},
+                    {no: "20", bentuk: "Isian Singkat", materi: "Sub pembahasan Mad far'i (Mad lazim mutsaqol kalimi)", ket: "Siswa dapat mengingat ketetapan batas ketukan harakat yang berlaku untuk hukum Mad Lazim Mutsaqqal Kalimi."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "Memahami dan menerapkan mad ashli dan mad far'i", ket: "Siswa dapat menguraikan definisi, syarat terbentuk, dan ketentuan cara membacanya hukum Mad Ashli (Mad Thabi'i) secara komprehensif."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "Sub pembahasan Mad far'i (Mad arid lissukun)", ket: "Siswa dapat memproduksi dan menuliskan minimal 3 contoh kata dari Al-Qur'an yang mengandung hukum bacaan Mad Arid Lissukun."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "Sub pembahasan Mad far'i (Mad lazim mukhoffah harfi / Mad lazim mutsaqol harfi)", ket: "Siswa dapat mengurai dan mendaftarkan 5 abjad huruf fawatihussuwar yang masuk dalam rumpun hukum Mad Lazim Mukhoffaf Harfi (Hayyun Thohura)."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "Kemudian qolqolah", ket: "Siswa dapat menginventarisasi secara tertulis keseluruhan huruf hijaiyah yang tergolong dalam rumpun huruf Qolqolah."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "Kemudian qolqolah", ket: "Siswa dapat memformulasikan dan menuliskan masing-masing minimal 2 contoh penggalan lafal untuk kategori Qolqolah Sugro dan Qolqolah Kubro secara benar."}
+                ]
+            },
+            tahsin: {
+                title: "Tahsinul Kitabah (Tulis Arab)",
+                colorClass: "bg-cyan-600",
+                borderClass: "border-cyan-500",
+                icon: "pen-tool",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>?? Hadits Populer & Kata Mutiara: <b>36%</b> (9 nomor)<br>?? Menyalin Ayat Pilihan: <b>36%</b> (9 nomor)<br>?? Surat Al-Kafirun & Al-Maun: <b>28%</b> (7 nomor)",
+                data: [
+                    {no: "1", bentuk: "Pilihan Ganda", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat menganalisis ketepatan harakat/syakal pada abjad tertentu di dalam kalimat Surah Al-Maun."},
+                    {no: "2", bentuk: "Pilihan Ganda", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat menerapkan kaidah transliterasi (pengalihan dari aksara Arab rasm Utsmani ke tulisan Latin) pada potongan ayat Surah Al-Maun."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat mengidentifikasi kontinuitas dan kelengkapan redaksi ayat Surah Al-Maun yang rumpang."},
+                    {no: "4", bentuk: "Pilihan Ganda", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat menilai keabsahan konfigurasi tanda baca/harakat lengkap untuk penulisan judul atau kata di dalam Surah Al-Kafirun."},
+                    {no: "5", bentuk: "Pilihan Ganda", materi: "menyalin hadits populer", ket: "Siswa dapat menerapkan kaidah penulisan menyambung abjad hijaiyah terpisah di awal, tengah, dan akhir kata secara tepat."},
+                    {no: "6", bentuk: "Pilihan Ganda", materi: "menyalin kata mutiara", ket: "Siswa dapat mengonversikan teks Latin ke dalam rasm ejaan bahasa Arab yang baku sesuai kaidah imla'."},
+                    {no: "7", bentuk: "Pilihan Ganda", materi: "menyalin kata mutiara", ket: "Siswa dapat menetapkan transliterasi abjad Latin yang presisi berdasarkan sampel potongan kalimat mahfudzot Arab."},
+                    {no: "8", bentuk: "Pilihan Ganda", materi: "menyalin teks ayat pilihan : Q.S Al-Baqarah ayat 208", ket: "Siswa dapat mencocokkan identitas rujukan nomor ayat Al-Qur'an berdasarkan penyajian penggalan lafal ayat Al-Baqarah: 208."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "menyalin teks ayat pilihan : Q.S Al-Baqarah ayat 208", ket: "Siswa dapat memecah kata bersambung Arab (seperti kata 'Kaaffah') menjadi komponen susunan huruf-huruf tunggalnya secara terurai."},
+                    {no: "10", bentuk: "Pilihan Ganda", materi: "menyalin teks ayat pilihan : al-imron ayat 8", ket: "Siswa dapat mengingat dan merekonstruksi kata awal/pembuka pada penulisan Surah Ali 'Imran ayat 8."},
+                    {no: "11", bentuk: "Isian Singkat", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat menuliskan kembali penggalan lafal Latin dari ayat Surah Al-Maun ke dalam bentuk tulisan Arab rasm Utsmani secara tepat."},
+                    {no: "12", bentuk: "Isian Singkat", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat mengidentifikasi vokal tanda baca (harakat) pada huruf tertentu dalam kata di Surah Al-Kafirun."},
+                    {no: "13", bentuk: "Isian Singkat", materi: "menyalin hadits populer", ket: "Siswa dapat menyempurnakan bagian teks yang rumpang dari susunan kalimat Hadits Populer (Hadits Senyum)."},
+                    {no: "14", bentuk: "Isian Singkat", materi: "menyalin hadits populer", ket: "Siswa dapat menguraikan susunan kata majemuk bersambung menjadi elemen huruf hijaiyah pembentuknya secara mandiri."},
+                    {no: "15", bentuk: "Isian Singkat", materi: "menyalin kata mutiara", ket: "Siswa dapat mentransliterasikan penulisan Arab kata mutiara (mahfudzot) ke dalam tulisan huruf alfabet secara benar."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "menyalin kata mutiara", ket: "Siswa dapat melengkapi tanda baca (harakat/syakal) yang fungsional pada kata mutiara Arab tertulis."},
+                    {no: "17", bentuk: "Isian Singkat", materi: "menyalin teks ayat pilihan : Q.S Al-Baqarah ayat 208", ket: "Siswa dapat menerjemahkan (imla') ejaan bunyi kata Latin ke dalam bentuk tulisan Arab rasm Utsmani secara presisi."},
+                    {no: "18", bentuk: "Isian Singkat", materi: "menyalin teks ayat pilihan : Q.S Al-Baqarah ayat 208", ket: "Siswa dapat mentransliterasikan istilah kata Al-Qur'an dari aksara Arab ke penulisan huruf Latin."},
+                    {no: "19", bentuk: "Isian Singkat", materi: "menyalin teks ayat pilihan : Q.S Al-Baqarah ayat 208", ket: "Siswa dapat merekonstruksi dan merangkai susunan huruf-huruf hijaiyah terpisah menjadi satu kalimah bersambung yang valid."},
+                    {no: "20", bentuk: "Isian Singkat", materi: "menyalin teks ayat pilihan : al-imron ayat 8", ket: "Siswa dapat menganalisis sisa penggalan kalimat penutup ayat Al-Qur'an untuk dicocokkan dengan identitas nomor ayatnya."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "menyalin teks surat al-kafirun dan Al Maun", ket: "Siswa dapat memindahkan teks bacaan Latin ayat Surah Al-Maun ke dalam penulisan rasm Utsmani secara utuh dan berharakat lengkap."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "menyalin hadits populer", ket: "Siswa dapat menyusun transliterasi abjad Latin dari daftar kosakata hadits senyum yang disediakan di lembar tabel secara tepat."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "menyalin kata mutiara", ket: "Siswa dapat memberikan dan melengkapi keseluruhan tanda harakat (syakal) pada naskah kalimat Arab gundul kata mutiara secara benar."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "menyalin teks ayat pilihan : Q.S Al-Baqarah ayat 208", ket: "Siswa dapat menyusun ulang acakan kosakata Al-Qur'an agar menjadi susunan ayat Al-Baqarah yang sahih sesuai tata bahasa Arab."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "menyalin teks ayat pilihan : al-imron ayat 8", ket: "Siswa dapat mendemonstrasikan keterampilan menyalin indah (*Khat*) teks firman Allah Surah Ali 'Imran: 8 dengan proporsi bentuk huruf yang estetis."}
+                ]
+            },
+            aqidah: {
+                title: "Aqidah Akhlak",
+                colorClass: "bg-rose-600",
+                borderClass: "border-rose-500",
+                icon: "heart",
+                stats: "<b>?? Distribusi Materi Pokok:</b><br>?? Sifat Nabi & Rasul: <b>48%</b> (12 nomor)<br>? Asmaul Husna: <b>28%</b> (7 nomor)<br>?? Kalimah Toyyibah (Salam): <b>24%</b> (6 nomor)",
+                data: [
+                    {no: "1", bentuk: "Pilihan Ganda", materi: "kalimah toyyibah (salam)", ket: "Siswa dapat mengidentifikasi ketentuan hukum fiqih dalam merespon/menjawab ucapan salam dari sesama muslim."},
+                    {no: "2", bentuk: "Pilihan Ganda", materi: "kalimah toyyibah (salam)", ket: "Siswa dapat mengidentifikasi dan membedakan situasi, adab, atau tempat yang dilarang/tidak layak untuk melafalkan salam."},
+                    {no: "3", bentuk: "Pilihan Ganda", materi: "asmaul Husna (As-Salam)", ket: "Siswa dapat menjelaskan makna dari nama agung Allah (Asmaul Husna) 'As-Salam' secara bahasa."},
+                    {no: "4", bentuk: "Pilihan Ganda", materi: "asmaul Husna (al-muhyi)", ket: "Siswa dapat mencocokkan arti terjemah 'Maha Menghidupkan' dengan nama Asmaul Husna-Nya yang tepat."},
+                    {no: "5", bentuk: "Pilihan Ganda", materi: "asmaul Husna (As-Salam)", ket: "Siswa dapat mengidentifikasi contoh pengamalan akhlak manusia di kehidupan sosial sebagai cerminan meneladani sifat As-Salam."},
+                    {no: "6", bentuk: "Pilihan Ganda", materi: "asmaul Husna (al-latif)", ket: "Siswa dapat menjelaskan makna kehalalan sifat Allah berdasarkan Asmaul Husna 'Al-Lathiif'."},
+                    {no: "7", bentuk: "Pilihan Ganda", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat mencontohkan tindakan implementatif dari perwujudan iman kepada Rasul dalam perilaku harian (Uswah Hasanah)."},
+                    {no: "8", bentuk: "Pilihan Ganda", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat menentukan nama istilah bahasa Arab untuk sifat wajib kecerdasan para Rasul (Fathonah)."},
+                    {no: "9", bentuk: "Pilihan Ganda", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat menjelaskan arti dari sifat mustahil bagi Rasul berupa sifat 'Kitman'."},
+                    {no: "10", bentuk: "Pilihan Ganda", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat mendefinisikan istilah teologis untuk sifat kemanusiaan yang diperbolehkan ada pada diri Rasul (Sifat Jaiz / Basyariyah)."},
+                    {no: "11", bentuk: "Isian Singkat", materi: "kalimah toyyibah (salam)", ket: "Siswa dapat menganalisis hikmah sosiologis dan psikologis dari pembiasaan menebarkan salam di tengah kehidupan bermasyarakat."},
+                    {no: "12", bentuk: "Isian Singkat", materi: "kalimah toyyibah (salam)", ket: "Siswa dapat menyebutkan hukum awal mula bagi seorang muslim yang memulai mengucap salam kepada orang lain."},
+                    {no: "13", bentuk: "Isian Singkat", materi: "kalimah toyyibah (salam)", ket: "Siswa dapat menjelaskan pengertian istilah kata salam berdasarkan asal-usul bahasa (etimologi)."},
+                    {no: "14", bentuk: "Isian Singkat", materi: "asmaul Husna (Al-mumiit)", ket: "Siswa dapat menjelaskan arti dari salah satu nama indah Allah dalam Asmaul Husna, yaitu 'Al-Mumiit'."},
+                    {no: "15", bentuk: "Isian Singkat", materi: "asmaul Husna (al-latif)", ket: "Siswa dapat menganalisis bentuk perbuatan lemah lembut (tutur kata sopan) sebagai turunan pengamalan Asmaul Husna tertentu."},
+                    {no: "16", bentuk: "Isian Singkat", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat menyebutkan jumlah nabi dan rasul yang wajib diyakini dan diketahui berdasarkan ketetapan akidah Islam."},
+                    {no: "17", bentuk: "Isian Singkat", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat memformulasikan perbedaan esensial dari batasan definisi antara konsep tugas 'Nabi' dengan tugas 'Rasul'."},
+                    {no: "18", bentuk: "Isian Singkat", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat mengidentifikasi antonim (lawan kata) sifat mustahil bagi Rasul dari sifat kejujuran (Siddiq)."},
+                    {no: "19", bentuk: "Isian Singkat", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat memberikan contoh nyata dari pemahaman sifat Jaiz Rasul dalam dinamika kehidupan sehari-hari."},
+                    {no: "20", bentuk: "Isian Singkat", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat menjelaskan arti dari salah satu sifat wajib rasul, yaitu sifat 'Tabligh'."},
+                    {no: "21", bentuk: "Uraian/Esai", materi: "kalimah toyyibah (salam)", ket: "Siswa dapat menerjemahkan secara tertulis lafal doa salam lengkap ('Assalamu’alaikum Warahmatullahi Wabarakatuh') ke dalam bahasa Indonesia secara sempurna."},
+                    {no: "22", bentuk: "Uraian/Esai", materi: "asmaul Husna", ket: "Siswa dapat menjabarkan dan menuliskan minimal 3 Asmaul Husna pilihan di luar kepala lengkap beserta definisinya masing-masing secara benar."},
+                    {no: "23", bentuk: "Uraian/Esai", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat menyebutkan dan menuliskan minimal 5 nama utusan Allah dari kelompok rukun iman keempat secara mandiri."},
+                    {no: "24", bentuk: "Uraian/Esai", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat mendeskripsikan secara lengkap 4 macam sifat wajib yang melekat pada diri Rasul beserta artinya masing-masing."},
+                    {no: "25", bentuk: "Uraian/Esai", materi: "Sifat dan Karakteristik Nabi & Rasul", ket: "Siswa dapat mengklasifikasikan 3 kategori besar pembagian sifat yang dimiliki oleh para utusan Allah (sifat wajib, mustahil, dan jaiz)."}
+                ]
+            }
+        };
+
+        // State Aplikasi
+        let viewMode = 'single'; // 'single' atau 'all'
+        let currentMapel = '';   // Mapel yang aktif saat ini dalam mode single
+
+        // Pengatur Tampilan Mode (Single / All-in-One)
+        function setTampilanMode(mode) {
+            viewMode = mode;
+            const btnSingle = document.getElementById('btnModeSingle');
+            const btnAll = document.getElementById('btnModeAll');
+            const singleButtons = document.getElementById('singleMapelButtons');
+
+            if (mode === 'all') {
+                // Aktifkan mode All
+                btnAll.className = "px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 bg-white text-slate-800 shadow-sm";
+                btnSingle.className = "px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
+                singleButtons.classList.add('opacity-50', 'pointer-events-none');
+                
+                renderSemuaMapel();
+            } else {
+                // Aktifkan mode Single
+                btnSingle.className = "px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 bg-white text-slate-800 shadow-sm";
+                btnAll.className = "px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
+                singleButtons.classList.remove('opacity-50', 'pointer-events-none');
+                
+                if (currentMapel) {
+                    bukaSingleMapel(currentMapel);
+                } else {
+                    resetToDefaultView();
+                }
+            }
+        }
+
+        // Kembali ke tampilan default (kisi kosong)
+        function resetToDefaultView() {
+            document.getElementById('defaultView').classList.remove('hidden');
+            document.getElementById('renderArea').innerHTML = '';
+        }
+
+        // Render khusus satu mata pelajaran
+        function bukaSingleMapel(key) {
+            currentMapel = key;
+            viewMode = 'single';
+
+            // Bersihkan gaya tombol aktif lainnya
+            document.querySelectorAll('.mapel-btn').forEach(btn => {
+                btn.classList.remove('scale-105', 'shadow-md', 'bg-slate-50', 'ring-2', 'ring-offset-2');
+                const cleanId = btn.id.replace('btn-', '');
+                btn.className = btn.className.replace(`border-${getBorderColor(cleanId)}-500`, 'border-slate-200');
+            });
+
+            // Warnai tombol terpilih
+            const activeBtn = document.getElementById(`btn-${key}`);
+            const color = getBorderColor(key);
+            activeBtn.classList.remove('border-slate-200');
+            activeBtn.classList.add('scale-105', 'shadow-md', 'ring-2', 'ring-offset-2', `ring-${color}-500`, `border-${color}-500`);
+
+            document.getElementById('defaultView').classList.add('hidden');
+            const renderArea = document.getElementById('renderArea');
+            renderArea.innerHTML = generateMapelTemplate(key, databaseKisi[key]);
+
+            lucide.createIcons();
+        }
+
+        // Render keseluruhan mata pelajaran sekaligus (Stack)
+        function renderSemuaMapel() {
+            document.getElementById('defaultView').classList.add('hidden');
+            const renderArea = document.getElementById('renderArea');
+            renderArea.innerHTML = ''; // bersihkan area
+
+            Object.keys(databaseKisi).forEach(key => {
+                const mapelHtml = generateMapelTemplate(key, databaseKisi[key]);
+                renderArea.insertAdjacentHTML('beforeend', mapelHtml);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Template generator html untuk kisi-kisi per mapel
+        function generateMapelTemplate(key, mapel) {
+            let cardsHtml = '';
+            mapel.data.forEach(item => {
+                let badgeColor = "bg-slate-500";
+                if (item.bentuk === "Pilihan Ganda") badgeColor = "bg-blue-50 border border-blue-200 text-blue-700";
+                if (item.bentuk === "Isian Singkat") badgeColor = "bg-amber-50 border border-amber-200 text-amber-700";
+                if (item.bentuk === "Uraian/Esai") badgeColor = "bg-purple-50 border border-purple-200 text-purple-700";
+
+                cardsHtml += `
+                    <div class="kisi-card bg-white rounded-2xl p-5 border border-slate-200 flex flex-col md:flex-row md:items-start gap-4 hover:border-blue-400 hover:shadow-sm transition-all duration-300">
+                        <div class="flex flex-col items-center gap-1.5 min-w-[150px]">
+                            <span class="text-[11px] font-extrabold uppercase px-3 py-1 rounded-full ${badgeColor} text-center tracking-wider w-full block">
+                                ${item.bentuk}
+                            </span>
+                            <span class="text-[11px] bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-bold w-full text-center">
+                                No. Soal: ${item.no}
+                            </span>
+                        </div>
+                        <div class="flex-1">
+                            <span class="inline-block bg-slate-50 text-slate-500 text-[11px] font-bold px-2.5 py-0.5 rounded border border-slate-200 mb-2">
+                                ?? ${item.materi}
+                            </span>
+                            <p class="text-slate-700 font-medium text-sm md:text-base leading-relaxed">
+                                ${item.ket}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            return `
+                <div class="kisi-box border-b-4 border-dashed border-slate-100 pb-10 last:border-0 last:pb-0">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-6 mb-6 gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="p-3.5 rounded-xl text-white ${mapel.colorClass}">
+                                <i data-lucide="${mapel.icon}" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl md:text-2xl font-bold text-slate-800 title-font">Kisi-Kisi: ${mapel.title}</h2>
+                                <p class="text-slate-500 text-xs md:text-sm">Silabus PAT TPQ Level C</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs md:text-sm font-semibold text-slate-700">
+                            ${mapel.stats}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Dapatkan nama warna border Tailwind
+        function getBorderColor(key) {
+            const colors = {
+                arab: 'emerald',
+                tarikh: 'amber',
+                qrhadits: 'pink',
+                fiqih: 'blue',
+                tajwid: 'purple',
+                tahsin: 'cyan',
+                aqidah: 'rose'
+            };
+            return colors[key] || 'slate';
+        }
+
+        // CETAK PDF SEMUA MAPEL SECARA SEMPURNA
+        function cetakSemuaMapel() {
+            // 1. Ubah tampilan ke mode "Tampilkan Semua Sekaligus"
+            setTampilanMode('all');
+            
+            // 2. Beri waktu singkat agar browser menyelesaikan rendering elemen DOM
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        // GENERATE STRING DOKUMEN TEXT (.TXT)
+        function buatTeksMapel(key) {
+            const mapel = databaseKisi[key];
+            let teks = `=========================================================\n`;
+            teks += `KISI-KISI EVALUASI: ${mapel.title.toUpperCase()}\n`;
+            teks += `JENJANG: TPQ LEVEL C (TAHUN AJARAN 2025/2026)\n`;
+            teks += `=========================================================\n\n`;
+            teks += `STATISTIK DAN DISTRIBUSI MATERI:\n`;
+            teks += mapel.stats.replace(/<br>/g, '\n').replace(/<b>/g, '').replace(/<\/b>/g, '') + `\n\n`;
+            teks += `DAFTAR INDIKATOR & MATERI ESENSIAL:\n`;
+            teks += `---------------------------------------------------------\n`;
+            
+            mapel.data.forEach((item, index) => {
+                teks += `${index + 1}. [No. Soal ${item.no}] - Bentuk: ${item.bentuk}\n`;
+                teks += `   Materi Pokok: ${item.materi}\n`;
+                teks += `   Kompetensi yang Diuji: ${item.ket}\n\n`;
+            });
+            teks += `\n`;
+            return teks;
+        }
+
+        // UNDUH SEMUA KISI-KISI 7 MAPEL (.TXT)
+        function unduhSemuaKisi() {
+            let dokumenLengkap = `===================================================================\n`;
+            dokumenLengkap += `KUMPULAN KISI-KISI LENGKAP EVALUASI PAT TPQ LEVEL C (TA 2025/2026)\n`;
+            dokumenLengkap += `DITERBITKAN OLEH: BADAN KOORDINASI PENDIDIKAN AL-QUR'AN CILEGON\n`;
+            dokumenLengkap += `===================================================================\n\n`;
+            
+            Object.keys(databaseKisi).forEach(key => {
+                dokumenLengkap += buatTeksMapel(key);
+                dokumenLengkap += `\n\n`;
+            });
+
+            const namaFile = `kisi_kisi_lengkap_7_mapel_tpq_level_c.txt`;
+            downloadBlob(dokumenLengkap, namaFile);
+        }
+
+        // Helper fungsi trigger browser download file blob
+        function downloadBlob(content, fileName) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
